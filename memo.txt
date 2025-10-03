@@ -1,0 +1,355 @@
+▼ファイル名とクラス名
+基本的に同じ名前になる
+
+▼データーベースとの接続手順
+1. データーベースを作成する
+2. .env.exampleファイルをコピーして、.envファイルを作成する
+3. .envファイルの11～16行目を書き換える
+4. マイグレーションファイルの作成とプログラムの記述
+5. マイグレーションの実行
+6. モデルファイルの作成
+7.シーダーファイルの作成とプログラムの記述
+8.シーダーの実行
+
+※ .envファイルがある場合は、「2」はスキップして良い
+▼Lavavel側とデーターベースのデータ型について
+Lavavelで文字列の意味があるのは「string」
+SQLやデーターベースで、文字列の意味があるのは「VARCHAR」
+なので、Laravel側のプログラムで、「VARCHAR」書いても文字列という意味には
+ならないので、stringとしている
+stringと記載しておけば、データベース側ではVARCHARに自動変換される
+
+▼ database/seeders/DatabaseSeeder.phpについて
+DatabaseSeeder.phpを使うと、以下のメリットがある
+・シーダーの実行コマンドを短くできる
+・シーダーファイルの実行順を指定することができる
+DatabaseSeeder.phpを使わない場合、シーダーの実行コマンドは
+「php artisan db:seed --class=FoldersTableSeeder」
+のようにファイルの指定が必要になり、とても長くなる
+アプリの規模が大きくなると、その分シーダーファイルも多くなり、とても面倒
+そこで、DatabaseSeeder.phpを使うと、シーダーの実行コマンドを
+「php artisan db:seed」
+とすることで、一度に全てのシーダーを実行することが可能になる
+
+▼デバッグの（dd）の見方
+共通部分
+データーベースから取得してきたデータ：attributerの中
+ユーザーが入力してきたデータ：requests
+
+▼cssやjsファイルについて
+こちらで作成する場合、publicフォルダの中に作成する必要がある
+(resourcesの中ではない)
+
+▼こちらで作成したメソッドの引数の指定方法について
+データ型を記載する
+本来、引数にはデータ型を記載するのが一般的だが、PHPはゆるいので掲示板の時は指定が不要だった
+
+▼ORMとクエリビルダの見分け方
+・ORM
+Task:: where()
+モデルクラスを使う
+取得したいデータの翻訳：コレクション型
+
+・クエリビルダ
+DB::table('tasks)->where()
+モデルクラスを使わない
+取得したデータの翻訳：オブジェクト型
+
+▼アクセサの概要と使い方
+・概要
+データベースのデータをLaravel側で、擬似的に加工すること
+データベースのデータ自体に干渉（かんしょう）はしない
+Laravelのテーマとして、プログラムをきれいに見やすくというものがある
+本来、ViewやControllerにプログラムを書けば（if文など）アクセサを使った
+時と同じように処理はできるが、Laravelのテーマに則った(のっとった)アクセサをつかうことで
+実務に近いプログラムをなる
+
+・使い方
+ModelとViewプログラム
+Modelとは、アクセサのメソッドを記載する
+get〇〇〇Attributeとして、〇〇〇部分はアッパーキャメルケースにすれば好きに命令できる
+Viewには、アクセサのメソッドを使用する記載
+アクセサのメソッド名が「getTestTestAttribute」であれば
+「$task->test_testl」のようにして使用する
+
+▼日付について
+プログラミングでは、日付を以下のように表現する
+Y :　年
+M :　月
+D :　日
+
+▼hasManyについて
+1対多を表示するときに使用する
+Modelのプログラムを書く
+・例１）threadsテーブル（１）・commentsテーブル（多）の場合
+ModelのThreadクラスに「commentsメソッド」を作成する
+・例２）usersテーブル（１）・foldersテーブル（多）の場合
+ModelのUserクラスに「foldersメソッド」を作成する
+このように、「１」のModelにプログラムを書く
+
+▼RequestクラスとFormRequestクラスの比較
+・Requestクラス
+ユーザーの入力データを受け取る
+Laravelの機能で最初から存在する
+
+・FormRequestクラス
+ユーザーの入力データを受け取る
+その入力データに対して、バリデーションチェックを行う
+こちらで作成する必要がある
+
+▼フォームリクエストクラスのファイル名
+アッパーキャメルケース
+一般的には、動詞と名前を入れる
+例）
+フォルダ編集： EditFolder か FolderEdit
+商品作成    : CreateItem か ItemCreate
+
+▼バリデーションの手順
+1. コマンドで、フォームリクエストクラスを作成とプログラムの記述
+　 ー authorizeメソッド　と　rulesメソッド　と　attributesメソッド
+2. コントローラの入力内容を受け取るメソッドの引数に、フォームリクエストクラスを指定する
+3. Viewにバリデーションメッセージを表示するための記述
+   ー 現在で、メッセージは表示される英語の状態になっている
+4. langフォルダの中にjpフォルダを作成
+5. enフォルダの中のvalidation.phpをコピーしてｍjpフォルダの中にペストする
+6. jp/validation.phpの使用しているルールのメッセージのみ日本語にする
+7. config/app.phpの編集
+　- 「 'locale' => 'en'」を「 'locale' => 'jp',」にする
+
+▼validation.phpとFormRequestクラスの紐付き
+・validation.php
+以下のバリデーションメッセージを作成
+':attribures は :max 文字以内で入力してください'
+
+・FormRequestクラス
+以下のように紐づく
+:attributesは、attributesメソッドの「'title' => 'フォルダ名',」
+:maxは、rulesメソッドの「'required|max:20',」
+
+▼Viewの構造について
+Viewも親と子という概念がある
+各ページの共通部分（ヘッダーなど）は親にまとめて、子で親を継承する
+ポイント
+・親
+@yieldを使用
+@yieldは何個でも作成可能
+
+・子
+＠sectionを使用
+＠sectionは、＠yieldの数に紐づくがそれよりも少なくても問題ない
+
+▼プログラムは問題ないのにちゃんと動かない
+原因はいくつかある
+・XAMPPやMAMP
+ -　対策：一度stopしてからstartする
+・ブラウザのキャッシュ
+ - 対策：ブラウザのキャッシュを削除する
+・php artisan serve を長時間動作させている
+ - 一度閉じてから再度コマンド実行
+・Laravelのキャッシュ
+ - 対策：以下のコマンドを実行する
+ 　- php artisan config:clear
+ 　- php artisan config:cache
+ 　- php artisan view:clear
+ 　- php artisan  view:cache
+
+▼Viewの親子関係と部品化について
+親子関係は、上下関係がある、大きい枠。
+親を使う場合は、子側で@extendsとする
+
+部品化は、横のつながり、小さい枠
+何度も記載するプログラムなどや一つのBladeファイルでは、プログラムが長くなってしまう場合に
+そのプログラムを別のファイルに移動する
+部品化したものを使う場合は、ユーザーに表示するBladeファイル側で＠includeとする
+
+▼ユーザー認証について
+・以下をまとめてユーザー認証と呼ぶ
+ユーザー登録
+ログイン
+ログアウト
+退会
+実務では、最初にユーザー認証機能を開発する
+
+▼ユーザー認証機能の作成方法
+・Laravelでは、以下のライブラリのいずれかを使用する
+laravel/ui :　難易度(なんいど)　低　(今回使っている、割合でいうと３割ぐらい使っている)
+Breeze     :　難易度　　　　　　中 (合わせてJSで使う、Breezeより、よく使われている)
+JetStream  :　難易度　　　　　　高
+
+▼既存のテーブルに列を追加するマイグレーションファイル
+本来、マイグレーションはテーブルと列を作成するためのものだが、
+既存のテーブルに列を追加するということもできる。
+これを行う理由は、開発中やリリース後などすでに色々なデータが紐づいている状態で
+仕事変更やテーブル定義のミスが発生すると、
+新しく入ってきたメンバーが変更点などがわかりづらいや他のデータに影響を与えることがある
+その際、あえて新しくマイグレーションファイルを作成して、その問題をクリアにする
+
+
+▼データを紐づける手順
+・１.データーベース
+主キーと外部キーを指定する
+
+・２．Laravel
+ModelにhasManyなどのメソッドを記載する
+例）usersテーブル（１）対　foldersテーブル（多）の場合
+「１」側にメソッドを記載する
+return $this->hasMany(Folder::class);
+
+例）threadsテーブル(1) 対 commentsテーブル（対）の場合
+「１」側にメソッドを記載する
+return $this->hasMany(Comment::class);
+
+▼UsersTableSeederの重要性
+このファイルは、開発で必ず存在する
+実務で、アプリ開発に途中から参加する際、上司などからログインしておいてなどと
+言われることがある
+その際、このファイルをみればログイン情報が載っている
+
+▼web.phpのルーティングを全て表示するコマンド
+php artisan route:list
+これによって、laravel/uiインストール時に作成される
+Auth::routes(); の中身も確認できる
+
+▼laravel/uiでユーザーの認証を作成する手順
+・前提（以下のコマンドを実行して、laravel/uiをインストールする）
+　ー composer require laravel/ui
+　ー php artisan ui bootstrap --auth
+
+・ユーザー登録
+ー 1.register.blade.php　のプログラムを編集する
+ ー　resources/views/auth/ の中
+ー 2.RegisterController.phpのプログラムを編集する
+ ー　app/Http/Controllers/Auth/ の中
+ ー「protected $redirectTo = '/home';」を編集
+ ー validatorメソッドの編集
+ー 3. lang/jp/validation.phpのを編集する
+
+・ログイン
+ー 1.login.blade.php　のプログラムを編集する
+  ー　resources/views/auth/ の中
+ー 2.LoginController.phpのプログラムを編集する
+ 　ー　app/Http/Controllers/Auth/ の中
+ 　ー「protected $redirectTo = '/home';」を編集
+ー 3. lang/en/auth.php をコピーして、lang/jp の中に貼り付ける
+ー 4. lang/jp/auth.phpのを編集する
+
+・ログアウト
+ー 1.ログアウトボタンを設置したい場所に以下を記載する
+ ー <form id="logout-form" action="{{ route('logout') }}"　method="POST">@csrf</form>
+ ー ユーザーがクリックする用の「ログアウト」ボタンも必要
+
+▼ ミドルウェアについて
+・auth
+主にweb.phpに記載することが多い
+ログイン状態を確認する
+ログインしている場合にアクセス可能
+・guard
+いろいろなファイルで使用する
+未ログイン状態を確認する
+ログインしていない場合にアクセス可能
+
+▼未ログイン時に観覧できるページを指定する
+ー 1. RedirectIfAuthenticated.phpを編集
+ ー app/Http/Middleware/ の中
+ ー foreach文の中の 「return redirect();」のかっこの中を編集する
+
+＊＊ここから（９月５日分）
+・パスワード再設定
+  - 1. Mailtrapなどのメールの送受信が行えるツールにアカウント作成
+  - 2. .envにツールとの接続情報を記載
+  - 3. email.blade.phpを編集
+    - resources/views/auth/passwords/ の中
+    - パスワード再設定画面を表示するためのメールアドレス認証画面
+    - 送信ボタンを押すと、メールが届いて、パスワード再設定画面へ行ける
+  - 4. reset.blade.phpを編集
+    - resources/views/auth/passwords/ の中
+    - パスワード再設定画面
+  - 5. ResetPasswordController.phpの編集
+    - app/Http/Controllers/Auth/ の中
+    - パスワード再設定後のリダイレクト先を指定
+  - 6. validation.phpの下のattributesを編集
+    - lang/jp/ の中
+  - 7. lang/en/passwords.php をコピーして、lang/jp/ の中に貼り付ける
+  - 8. lang/jp/passwords.phpを編集
+  - 9. メール本文を表示するためのViewファイルを作成
+    - resources/view/mail/password-reset.blade を作成
+  - 10. Mailableクラスを作成、編集
+    - php artisan make:mail ファイル名
+    - メールの情報（件名やどのBladeをメールの本文にするかなど）を記載する
+  - 11. ModelのUser.phpにメールを送信する処理を記載する
+
+▼validation.phpのattributesについて
+attributesは、FormRequestクラスとvalidation.phpにある
+どちらも役割は同じで、
+「title は入力必須です。」を「タイトル は入力必須です。」のように
+わかりやすいテキストに変えるというもの
+ただ、効果範囲が異なる
+FormRequestクラスのattributesは、その機能のみで
+validation.phpのattributesは、アプリ全体が範囲となる
+そのため、パスワード再設定などの時以外は、FormRequestクラスにattributes
+を記載して、効果範囲を絞った方が修正が楽
+
+▼ミドルウェアについて
+・auth
+主にweb.phpに記載することが多い
+ログイン状態を確認する
+ログインしている場合にアクセス可能
+・guard
+いろいろなファイルで使用する
+未ログイン状態を確認する
+ログインしていない場合にアクセス可能
+
+▼未ログイン時に閲覧できるページを指定する
+  - 1. RedirectIfAuthenticated.phpを編集
+    - app/Http/Middleware/ の中
+    - foreach文の中の「return redirect();」のかっこの中を編集する
+
+▼.envについて
+外部ツールとの接続情報を記載する
+データーベース、メール機能、APIなど
+
+▼エラーの種類
+大きく分けて２パターンある
+・Laravel側（プログラミング言語）
+開発中に見る
+
+・ブラウザ側
+アプリ利用などに見る
+404エラーが代表的
+404の部分をステータスコードなどと言い、たくさん種類がある
+
+▼ルートモデルバインディングについて
+ルーティングとモデルを紐づけて、データの受け渡しなどを楽にする方法
+１．web.phpにモデルの名前を小文字で記載する
+例）
+folders/｛folder｝/tasks
+
+２．コントローラーの引数にモデルを記載する
+例）
+public function create(Folder $folder){}
+引数taskの中にユーザーが取得したいデータが入っている
+そのため、「Folder::find($id)」のようにデータを取得するプログラムが省略できる
+また、404エラー画面も自動で表示してくれるので、abort関数を使用する必要がない
+
+▼ポリシークラスについて
+自分が作成していないコンテンツは表示しない
+このような認可を
+
+▼ポリシークラス適用の手順
+ー１．ポリシークラスを作成(ルールを作成)
+ -　app/Policies/ の中
+ - php artisan make:policy ファイル名
+ - 認可のメソッドを作成
+
+ー２．AuthServiceProvider.phpのを編集(ルールを登録)
+ - app/Providers/　の中
+ - protected $policies
+ 
+－３．web.phpを編集（ルールを使用）
+ - ミドルウェアのcanを使用する
+
+▼自作のエラー画面の作り方
+resources/views の中に errorsフォルダを作成する
+その中に404.blade.phpファイルを作成する
+404の部分は、ステータスコードになっているので、500.blade.phpなどもあり得る
+コントローラ側で、abort(404)とすると、自動的にerrors/404.blade.phpが表示される
